@@ -1,0 +1,46 @@
+# ---- secrets / local config ----
+.env
+.env.*
+!.env.example
+backend/.env
+backend/.env.*
+!.env.example
+
+# ---- Python ----
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.coverage
+htmlcov/
+backend/.venv/
+backend/venv/
+*.log
+
+# ---- runtime data (user projects, voices, cache, exports, models) ----
+backend/data/
+!backend/data/.gitkeep
+
+# ---- large third-party downloads & tools (fetched by scripts) ----
+third_party/CosyVoice/
+third_party/Matcha-TTS/
+models/
+tools/ffmpeg*/
+tools/*.zip
+
+# ---- Node / frontend ----
+frontend/node_modules/
+frontend/dist/
+frontend/.vite/
+frontend/test-results/
+frontend/playwright-report/
+frontend/.e2e-data/
+npm-debug.log*
+
+# ---- IDE / OS ----
+.vscode/*
+!.vscode/extensions.json
+.idea/
+.workbuddy/
+.DS_Store
+Thumbs.db

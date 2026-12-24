@@ -1,0 +1,42 @@
+[
+  {
+    "slug": "warm_female",
+    "name": "温和女声",
+    "file": "preset_warm_female.wav",
+    "duration": 6.709,
+    "reference_text": "你好，欢迎来到声音工作台。今天天气很舒服，我们慢慢把故事讲完。",
+    "source": "CosyVoice 3 zero-shot (Apache-2.0 demo prompt) + FFmpeg pitch/tempo shaping",
+    "semitones": 0.0,
+    "tempo": 0.97
+  },
+  {
+    "slug": "clear_male",
+    "name": "清晰男声",
+    "file": "preset_clear_male.wav",
+    "duration": 7.054,
+    "reference_text": "欢迎收听本期内容。接下来，我们会用几分钟时间，把这件事讲清楚。",
+    "source": "CosyVoice 3 zero-shot (Apache-2.0 demo prompt) + FFmpeg pitch/tempo shaping",
+    "semitones": -4.5,
+    "tempo": 1.0
+  },
+  {
+    "slug": "young_female",
+    "name": "年轻女声",
+    "file": "preset_young_female.wav",
+    "duration": 6.322,
+    "reference_text": "嗨，今天过得怎么样？我发现了一家特别有趣的小店，改天一起去看一看吧。",
+    "source": "CosyVoice 3 zero-shot (Apache-2.0 demo prompt) + FFmpeg pitch/tempo shaping",
+    "semitones": 2.2,
+    "tempo": 1.06
+  },
+  {
+    "slug": "steady_male",
+    "name": "沉稳男声",
+    "file": "preset_steady_male.wav",
+    "duration": 7.714,
+    "reference_text": "夜色渐深，城市慢慢安静下来。每一段被认真记录的声音，都值得被听见。",
+    "source": "CosyVoice 3 zero-shot (Apache-2.0 demo prompt) + FFmpeg pitch/tempo shaping",
+    "semitones": -7.0,
+    "tempo": 0.94
+  }
+]

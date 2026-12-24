@@ -1,0 +1,89 @@
+# AI 声音模仿器 — 本地/单机部署：frontend + backend + worker + redis
+# 使用前：cp .env.example .env（按需修改 TTS_PROVIDER / REDIS_URL 等）
+# 启动：  docker compose up -d --build
+# 访问：  http://localhost:8080
+# 说明：  默认 TTS_PROVIDER=mock 即可跑通全流程；使用真实 CosyVoice 3 需要
+#         宿主机已下载 third_party/CosyVoice 与 backend/data/models/...（见 README）。
+services:
+  redis:
+    image: redis:7-alpine
+    restart: unless-stopped
+    command: ["redis-server", "--appendonly", "yes"]
+    volumes:
+      - redis-data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  backend:
+    build:
+      context: ./backend
+      args:
+        INSTALL_COSYVOICE: "${COMPOSE_INSTALL_COSYVOICE:-false}"
+        PIP_INDEX_URL: "${PIP_INDEX_URL:-https://pypi.org/simple}"
+    restart: unless-stopped
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+      TASK_BACKEND: rq
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      COSYVOICE_REPO_DIR: /opt/CosyVoice
+      COSYVOICE_MODEL_DIR: /data/models/Fun-CosyVoice3-0.5B-2512
+      CORS_ORIGINS: ${CORS_ORIGINS:-http://localhost:8080,http://127.0.0.1:8080}
+    volumes:
+      - ./backend/data:/data
+      - ./third_party/CosyVoice:/opt/CosyVoice:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    ports:
+      - "8000:8000"
+
+  worker:
+    build:
+      context: ./backend
+      args:
+        INSTALL_COSYVOICE: "${COMPOSE_INSTALL_COSYVOICE:-false}"
+        PIP_INDEX_URL: "${PIP_INDEX_URL:-https://pypi.org/simple}"
+    restart: unless-stopped
+    command: ["python", "-m", "app.worker"]
+    env_file:
+      - .env
+    environment:
+      DATA_DIR: /data
+      TASK_BACKEND: rq
+      REDIS_URL: ${REDIS_URL:-redis://redis:6379/0}
+      COSYVOICE_REPO_DIR: /opt/CosyVoice
+      COSYVOICE_MODEL_DIR: /data/models/Fun-CosyVoice3-0.5B-2512
+    volumes:
+      - ./backend/data:/data
+      - ./third_party/CosyVoice:/opt/CosyVoice:ro
+    depends_on:
+      redis:
+        condition: service_healthy
+    # 真实 CosyVoice 3 推理需要 NVIDIA GPU + NVIDIA Container Toolkit。
+    # 取消下面注释（并把 TTS_PROVIDER=cosyvoice3、COMPOSE_INSTALL_COSYVOICE=true）即可启用：
+    # deploy:
+    #   resources:
+    #     reservations:
+    #       devices:
+    #         - driver: nvidia
+    #           count: 1
+    #           capabilities: [gpu]
+
+  frontend:
+    build:
+      context: ./frontend
+      args:
+        NPM_REGISTRY: "${NPM_REGISTRY:-https://registry.npmjs.org}"
+    restart: unless-stopped
+    depends_on:
+      - backend
+    ports:
+      - "8080:80"
+
+volumes:
+  redis-data:
