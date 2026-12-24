@@ -479,42 +479,7 @@ cd frontend && npx playwright test
 
 ---
 
-## 15. 后续优化建议
-
-- 接入 vLLM / TensorRT-LLM / TensorRT DiT 引擎，或升级到 ≥12 GB 显存显卡，把 LLM 解码推入 RTF < 0.5。
-- 利用 CosyVoice 3 的 Instruct 模式支持情绪、方言、语速指令，替代当前「情绪仅存字段」。
-- 实现 GPT-SoVITS Provider（参考音频 + 参考文本 → 推理服务 HTTP），复用现有 `BaseTTSProvider` 接口。
-- 片段级并行生成（多 worker / 多卡队列）与基于文本分块的句级时间戳对齐。
-- 更精细的时长拟合：句内停顿插入、基于对齐的微调，进一步降低误差与「允许轻微超时」比例。
-- 音色相似度与质量自检（ASR 回识 CER、说话人相似度打分）并在界面提示。
-- 用户体系与多租户隔离、对象存储、任务优先级与配额；前端按路由拆分减少首屏体积（当前 Element Plus 全量引入，构建有 chunk 体积警告）。
-
----
-
-## 16. 上传到 GitHub
-
-**上传内容**：仅源代码、配置模板、测试、预设参考音频（`backend/app/assets/presets/*.wav`）与文档。以下内容由 `.gitignore` 自动排除，不会进入仓库：`.env`、`backend/.venv`、`backend/data/`（数据库、用户项目、缓存、上传音频、模型权重）、`third_party/CosyVoice`、`third_party/Matcha-TTS`、`tools/ffmpeg*`、`frontend/node_modules`、`frontend/dist`、测试产物。克隆后的仓库体积约十几 MB。
-
-**推送步骤**（Git Bash，GitHub 主域经代理不可达时注意 `https://` 远端与代理设置）：
-
-```bash
-cd <你的项目目录>
-git init
-git add .
-git status                    # 确认没有 .env / venv / data / 模型 被加入
-git commit -m "feat: AI voice imitator (FastAPI + Vue3 + CosyVoice 3)"
-git branch -M main
-git remote add origin https://github.com/<your-account>/<repo>.git
-git push -u origin main
-```
-
-**协作者/新机器克隆后**：只需 `git clone` → 双击根目录 `setup.bat`（选 `Y` 安装真实模型栈）→ 双击 `start.bat`。脚本全部使用相对路径，不依赖原作者的本机目录；`.gitattributes` 强制 `*.bat` 以 CRLF 检出，`*.wav` 等二进制资产不做换行转换。macOS/Linux 用户按第 4、5 节的手动命令执行（`.venv/bin/python`、`uvicorn` 等）。
-
-**隐私提醒**：提交前确认没有把个人录音、生成结果、`backend/data` 或 API Key 放入仓库；如需公开示例音频，请使用自有授权或合成素材。
-
----
-
-## 17. 许可证与第三方组件
+## 15. 许可证与第三方组件
 
 - 本项目代码：可自行补充 LICENSE（如 MIT）。
 - 第三方：FastAPI、Vue、Element Plus、WaveSurfer、FFmpeg（须遵守 LGPL/GPL 条款）、CosyVoice 源码与 Fun-CosyVoice3 权重、faster-whisper、ModelScope 等，均遵循各自上游许可；FFmpeg 便携版未提交到仓库，由用户自行安装或放入 `tools/`。
